@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.8.0 - 2026-11-25
+## v0.8.0 - 2026-12-02
 - System: **DNS and clock**. An alert when the router cannot resolve names or its clock is not
   synchronised (NTP); a line to watch when only some DNS servers do not answer, with their
   addresses. Nothing is shown while all is well. (Seen on a router on 24 Nov. 2026: the DNS
