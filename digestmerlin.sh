@@ -1,7 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC2034
-version=0.8.0
-VERSION="0.8.0"
+version=0.8.1
+VERSION="0.8.1-test1"
 # Both lines above carry the same release number (a test build adds "-testN"
 # to the second only): amtm reads the first, menus of v0.2.0 read the second. Keep them on top, before any other mention.
 #
@@ -212,6 +212,9 @@ trend_update() {
     td=$(date -d "@$NOW" +%Y-%m-%d 2>/dev/null) || return 0
     tc=$(date -d "@$((NOW - 6 * 86400))" +%Y-%m-%d 2>/dev/null) || return 0
     th="$DM_STATE/trend.hist"
+    # A clock not set yet (no NTP after a reboot: "Jan 1") would see the whole
+    # history as "in the future" and replace it: trends are skipped that day.
+    [ -z "$(awk -v t="$td" '$1 ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/ && $1 > t' "$th" 2>/dev/null | head -1)" ] || return 0
     { awk -v t="$td" -v c="$tc" 'NF == 3 && $1 >= c && $1 < t && $3 ~ /^[0-9]+$/' "$th" 2>/dev/null
       awk -v t="$td" 'NF == 2 && $2 ~ /^[0-9]+$/ && !s[$1]++ { print t, $1, $2 }' "$DM_TREND"; } > "$WORK/trend"
     awk -v t="$td" '
@@ -392,11 +395,15 @@ send_once() {
             return "$r" ;;
         library)
             # In a subshell: nothing in the library can stop or change this script.
-            # Success only if the send function itself ran and returned 0 (a
-            # library that exits early is a failure, whatever its exit code).
+            # Success only if the send function itself ran, returned 0 and said
+            # so: the library returns 0 even when curl failed (seen on 1 Dec 2026:
+            # "Failure to send ... Curl Status Code: 56"). A library that exits
+            # early is a failure, whatever its exit code.
             # shellcheck disable=SC1090,SC2034
             r=$( ( . "$CEM_LIB" >/dev/null 2>&1; cemScriptFNameTag="$LOGTAG"
-                   _SendEMailNotification_CEM_ "$subject" "$mailbody" >/dev/null 2>&1; echo "rc=$?" ) )
+                   o=$(_SendEMailNotification_CEM_ "$subject" "$mailbody" 2>&1); c=$?
+                   [ "$c" -eq 0 ] && ! printf '%s' "$o" | grep -q "was sent successfully" && c=1
+                   echo "rc=$c" ) )
             case "$r" in rc=0) return 0 ;; rc=*) return "${r#rc=}" ;; *) return 1 ;; esac ;;
         *)  return 1 ;;
     esac
@@ -844,16 +851,28 @@ valid_data_path() {
 # downloaded too (this running copy may be older).
 fetch_release() {
     rm -rf "$1"; mkdir -p "$1/sections" || return 1
-    curl -fsSL --max-time 30 "$REPO/digestmerlin.sh" -o "$1/digestmerlin.sh" || return 1
+    src="$REPO"
+    curl -fsSL --max-time 30 "$src/digestmerlin.sh" -o "$1/digestmerlin.sh" || return 1
+    # From the main branch, GitHub caches each file on its own for a few minutes:
+    # just after a release, the new main script could come with the old
+    # sections. Every file is then taken from the release's tag (it never
+    # changes); no tag yet = the update fails and nothing is changed.
+    case "$src" in
+        */DigestMerlin/main)
+            v=$(sed -n 's/^VERSION="\([0-9][0-9.]*\)"$/\1/p' "$1/digestmerlin.sh" | head -1)
+            [ -n "$v" ] || return 1
+            src="${src%/main}/v$v"
+            curl -fsSL --max-time 30 "$src/digestmerlin.sh" -o "$1/digestmerlin.sh" || return 1 ;;
+    esac
     sh -n "$1/digestmerlin.sh" 2>/dev/null || return 1
     grep -q '^version=[0-9]' "$1/digestmerlin.sh" || return 1
     files=$(sed -n 's/^SECTION_FILES="\(.*\)"$/\1/p' "$1/digestmerlin.sh" | head -1)
     [ -n "$files" ] || return 1
     printf '%s\n' "$files" > "$1/.files"
-    curl -fsSL --max-time 30 "$REPO/digestmerlin.conf.sample" -o "$1/digestmerlin.conf.sample" || return 1
+    curl -fsSL --max-time 30 "$src/digestmerlin.conf.sample" -o "$1/digestmerlin.conf.sample" || return 1
     for f in $files; do
         case "$f" in */*|'') return 1 ;; esac      # plain file names only
-        curl -fsSL --max-time 30 "$REPO/sections/$f" -o "$1/sections/$f" || return 1
+        curl -fsSL --max-time 30 "$src/sections/$f" -o "$1/sections/$f" || return 1
         sh -n "$1/sections/$f" 2>/dev/null || return 1
     done
     # Data files announced by the NEW main script (none before v0.6.1).
@@ -862,7 +881,7 @@ fetch_release() {
     for f in $data; do
         valid_data_path "$f" || return 1
         mkdir -p "$1/${f%/*}" || return 1
-        curl -fsSL --max-time 30 "$REPO/$f" -o "$1/$f" || return 1
+        curl -fsSL --max-time 30 "$src/$f" -o "$1/$f" || return 1
         [ -s "$1/$f" ] || return 1
     done
 }

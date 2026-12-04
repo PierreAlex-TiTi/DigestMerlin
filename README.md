@@ -68,7 +68,7 @@ None
 
 Generated 2026-10-12 22:36 - covers the last 24h
 Sections: 7 OK
-DigestMerlin v0.7.2
+DigestMerlin v0.8.1
 ```
 
 When something is wrong, the subject becomes `[ATTENTION]` and the ALERTS section says what, e.g.
@@ -162,6 +162,9 @@ after installing or updating: this is expected.
 
 To update later: menu option 6, `sh /jffs/scripts/digestmerlin.sh update`, or the install command
 again. Your settings, history and schedule are always kept.
+All the files of an update come from the same release (its GitHub tag), never a mix of two
+versions; right after a new version appears, an update can fail for a few minutes until its release
+is published, and nothing is changed meanwhile.
 
 ## Usage
 

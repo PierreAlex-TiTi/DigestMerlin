@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.8.1 - 2026-12-xx
+- Fix (trends): after a reboot without NTP (clock set to Jan 1), the 7-day history was seen as
+  "in the future" and replaced. Trends are now skipped on a day the clock is behind; the history
+  is kept, and the System section still reports the clock.
+- Fix (e-mail through the amtm library, without SendEmail): the library returns 0 even when
+  sending failed ("Curl Status Code: 56" seen on a router). A digest is now sent only when the
+  library says so; otherwise it is retried, then kept for the next e-mail as before.
+- Update: all files now come from the release's tag. GitHub caches each file of the main branch
+  separately for a few minutes: right after a release, an update could mix the new main script
+  with old sections. Until the release is published, an update fails and changes nothing.
+- README: the example digest showed a version that was never published.
+
 ## v0.8.0 - 2026-12-02
 - System: **DNS and clock**. An alert when the router cannot resolve names or its clock is not
   synchronised (NTP); a line to watch when only some DNS servers do not answer, with their
