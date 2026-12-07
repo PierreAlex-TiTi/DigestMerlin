@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.8.1 - 2026-12-xx
+## v0.8.1 - 2026-12-07
 - Fix (trends): after a reboot without NTP (clock set to Jan 1), the 7-day history was seen as
   "in the future" and replaced. Trends are now skipped on a day the clock is behind; the history
   is kept, and the System section still reports the clock.
