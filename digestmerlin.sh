@@ -1,7 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC2034
-version=0.8.1
-VERSION="0.8.1"
+version=0.8.2
+VERSION="0.8.2"
 # Both lines above carry the same release number (a test build adds "-testN"
 # to the second only): amtm reads the first, menus of v0.2.0 read the second. Keep them on top, before any other mention.
 #
@@ -395,15 +395,13 @@ send_once() {
             return "$r" ;;
         library)
             # In a subshell: nothing in the library can stop or change this script.
-            # Success only if the send function itself ran, returned 0 and said
-            # so: the library returns 0 even when curl failed (seen on 1 Dec 2026:
-            # "Failure to send ... Curl Status Code: 56"). A library that exits
-            # early is a failure, whatever its exit code.
+            # Success only if the send function itself ran and returned 0 (a
+            # library that exits early is a failure, whatever its exit code).
+            # Its exit code is curl's. Never its "sent successfully" text: it is
+            # printed only on a terminal, so a cron run never sees it (v0.8.1 bug).
             # shellcheck disable=SC1090,SC2034
             r=$( ( . "$CEM_LIB" >/dev/null 2>&1; cemScriptFNameTag="$LOGTAG"
-                   o=$(_SendEMailNotification_CEM_ "$subject" "$mailbody" 2>&1); c=$?
-                   [ "$c" -eq 0 ] && ! printf '%s' "$o" | grep -q "was sent successfully" && c=1
-                   echo "rc=$c" ) )
+                   _SendEMailNotification_CEM_ "$subject" "$mailbody" >/dev/null 2>&1; echo "rc=$?" ) )
             case "$r" in rc=0) return 0 ;; rc=*) return "${r#rc=}" ;; *) return 1 ;; esac ;;
         *)  return 1 ;;
     esac

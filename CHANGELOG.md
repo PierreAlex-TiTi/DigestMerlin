@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.8.2 - 2026-12-08
+- Fix (e-mail through the amtm library, without SendEmail): v0.8.1 counted every automatic e-mail
+  as failed, because the library prints its "sent successfully" line only on a terminal, never
+  from cron. Sent e-mails were retried: the daily digest came up to 3 times, and the new device
+  e-mail every 2 minutes. Back to v0.8.0's rule, the library's exit code (curl's), which does
+  report a failure. Thanks to ducky for the report.
+
 ## v0.8.1 - 2026-12-07
 - Fix (trends): after a reboot without NTP (clock set to Jan 1), the 7-day history was seen as
   "in the future" and replaced. Trends are now skipped on a day the clock is behind; the history
