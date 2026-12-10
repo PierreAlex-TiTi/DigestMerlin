@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.3 - 2026-12-xx
+- Fix (new device e-mail): one attempt per device. Some mail servers deliver the e-mail and then
+  report an error; the e-mail was then sent again every 2 minutes. A device whose e-mail is
+  reported as not sent is no longer retried: the next daily digest reports it as a new device, as
+  before. Thanks to ducky for the report.
+
 ## v0.8.2 - 2026-12-08
 - Fix (e-mail through the amtm library, without SendEmail): v0.8.1 counted every automatic e-mail
   as failed, because the library prints its "sent successfully" line only on a terminal, never

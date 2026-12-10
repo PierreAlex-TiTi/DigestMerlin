@@ -1,7 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC2034
-version=0.8.2
-VERSION="0.8.2"
+version=0.8.3
+VERSION="0.8.3-test1"
 # Both lines above carry the same release number (a test build adds "-testN"
 # to the second only): amtm reads the first, menus of v0.2.0 read the second. Keep them on top, before any other mention.
 #
@@ -640,7 +640,10 @@ send_digest() {
 # The SECTION decides what is new (same rules as the digest: baseline, private
 # MACs); this sends one short e-mail for all of them, then records them as known
 # and as "alerted" so that the next digest lists them once, without an alert.
-# Not sent = nothing recorded: the next run tries again.
+# One attempt per device: if the e-mail is reported as not sent, the device is
+# not tried again (some mail servers deliver the e-mail, then report an error:
+# a retry every 2 minutes was then a new e-mail every 2 minutes). It stays new
+# for the next daily digest, which lists it and clears this list.
 do_watch() {
     [ "${NEW_DEVICE_ALERT:-0}" = "1" ] || return 0
     case " $DISABLED_SECTIONS " in *" devices "*) return 0 ;; esac
@@ -660,7 +663,9 @@ do_watch() {
     trap 'rm -rf "$lk"' EXIT
     trap 'rm -rf "$lk"; exit 1' INT TERM
     NOW=$(date +%s); export NOW
-    new=$(DM_DEVICE_WATCH=1 sh "$f" 2>/dev/null | grep -E '^[0-9a-f]{2}(:[0-9a-f]{2}){5}\|')
+    tried="$DM_STATE/devices_tried"
+    new=$(DM_DEVICE_WATCH=1 sh "$f" 2>/dev/null | grep -E '^[0-9a-f]{2}(:[0-9a-f]{2}){5}\|' \
+        | awk -F'|' -v f="$tried" 'BEGIN { while ((getline l < f) > 0) t[l] = 1 } !($1 in t)')
     [ -n "$new" ] || return 0
     n=$(printf '%s\n' "$new" | grep -c .)
     host=$(nv productid)
@@ -682,12 +687,12 @@ DigestMerlin v$VERSION"
         mkdir -p -m 700 "$DM_STATE"
         printf '%s\n' "$new" | cut -d'|' -f1 >> "$DM_STATE/known_macs"
         printf '%s\n' "$new" | sed "s/^/$NOW|/" >> "$DM_STATE/devices_alerted"
-        rm -f /tmp/digestmerlin-watch.fail
         log "New device e-mail sent: $(printf '%s\n' "$new" | awk -F'|' '{printf "%s%s (%s)", (NR > 1 ? ", " : ""), $1, $3}')"
     else
-        # Logged once, not every 2 minutes, until an e-mail goes through again.
-        [ -f /tmp/digestmerlin-watch.fail ] || log "New device e-mail not sent - tried again every 2 minutes"
-        : > /tmp/digestmerlin-watch.fail
+        # shellcheck disable=SC2174
+        mkdir -p -m 700 "$DM_STATE"
+        printf '%s\n' "$new" | cut -d'|' -f1 >> "$tried"
+        log "New device e-mail reported as not sent: $(printf '%s\n' "$new" | cut -d'|' -f1 | tr '\n' ' ')- listed in the next daily digest, not tried again"
     fi
     return 0
 }
