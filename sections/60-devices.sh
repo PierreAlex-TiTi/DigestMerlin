@@ -103,4 +103,6 @@ if [ $((n_new + n_seen)) -gt 0 ]; then
 else
     echo "No new device ($n_now leased now)"
 fi
+# Devices the instant e-mail tried once (see do_watch): listed above, or gone.
+[ -z "$DM_PREVIEW" ] && rm -f "$DM_STATE/devices_tried"
 exit 0

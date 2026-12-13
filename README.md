@@ -209,7 +209,8 @@ After that, only devices never seen before are reported.
 every 2 minutes and e-mails you as soon as an unknown device joins the network, e.g.
 `[NEW DEVICE] RT-AX86U_PRO - MacBookAir` with its MAC, IP address and name. Several devices at once
 come in one e-mail. The next daily digest lists them again with `(alerted at Sat 08:06)`, without a
-second alert. Setting 7 (private MACs) applies to both. A first install asks whether to turn it on;
+second alert. Each device gets one e-mail attempt: if it is reported as not sent, it is not
+tried again, and the next daily digest reports it as a new device. Setting 7 (private MACs) applies to both. A first install asks whether to turn it on;
 an update never turns it on by itself. Turning it on or off in the menu adds or removes its cron job
 and one line, marked `# DigestMerlinWatch`, in `/jffs/scripts/services-start`. The same command is
 `sh /jffs/scripts/digestmerlin.sh watch`.
