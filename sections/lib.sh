@@ -149,7 +149,11 @@ run5() {
 
 # DNS: does server $1 resolve a well-known name? The router itself is 127.0.0.1.
 DNS_TEST_NAME="${DNS_TEST_NAME:-www.google.com}"
+# Asked twice, 5 s apart: a router busy for a moment (feeds updated at the same
+# minute) is not a DNS failure; a real outage fails both times.
 dns_answers() {
+    run5 nslookup "$DNS_TEST_NAME" "$1" | grep -q '^Name:' && return 0
+    sleep 5
     run5 nslookup "$DNS_TEST_NAME" "$1" | grep -q '^Name:'
 }
 # The servers the router asks (IPv4, 4 at most): the DNS-over-TLS list when it
