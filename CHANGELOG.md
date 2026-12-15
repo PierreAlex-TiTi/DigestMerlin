@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.8.4 - 2026-12-15
+- Fix (DNS check, digest and quick check): a DNS server that did not answer once within 5 s was
+  reported, so a router busy at the digest time (other tasks at the same minute) got a false DNS
+  alert. A server is now asked a second time 5 s later and reported only if both fail; a real
+  outage is still reported. Thanks to scootertramp for the report.
+
 ## v0.8.3 - 2026-12-13
 - Fix (new device e-mail): one attempt per device. Some mail servers deliver the e-mail and then
   report an error; the e-mail was then sent again every 2 minutes. A device whose e-mail is

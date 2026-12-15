@@ -116,7 +116,8 @@ were made before the change.
 for `www.google.com`, and checks that the clock is synchronised. Nothing is shown while all is
 well. When the router cannot resolve names at all, or its clock is not set, it is an alert (the
 VPN, the DNS-over-TLS and the scheduled tasks need both); when only some of the servers do not
-answer, it is a line to watch, with their addresses.
+answer, it is a line to watch, with their addresses. A server that does not answer is asked a
+second time 5 s later, so a router busy for a moment is not reported.
 
 **Trends.** A problem that comes back is worth more than one bad day. The digest keeps one line
 per day for WAN link drops, VPN tunnel restarts (counted from 3 a day), failed speed tests, DNS
