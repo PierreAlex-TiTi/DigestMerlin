@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.8.5 - 2026-12-16
+- New alert (Speed tests): spdMerlin's automatic tests are no longer scheduled. spdMerlin re-creates
+  its cron entries at boot only once the clock is set; after a boot without Internet none came
+  back and no test ran, with no alert before the 25 h "no new result" limit.
+- Fix (VPN): VPNMON-R3 restarts were read from its last 100 lines only, so a night of restarts
+  every 3 minutes (181 in 10 h) was shown as at most 100. Restarts logged after a reboot before
+  the clock was set (dated Jan 1 of an old year) were left out too: 17 more that night, so 83 were
+  shown for 198. All the restarts of the last 7 days are now counted; those logged before the
+  clock was set are listed with "--:--".
+- Fix (System): a WAN drop with no "link up" logged before a reboot was shown as "not back up in
+  the log" next to the longest closed drop (e.g. "longest 55s" for a 10 h outage). It is now
+  shown as down until the reboot, and counted as the longest drop.
+
 ## v0.8.4 - 2026-12-15
 - Fix (DNS check, digest and quick check): a DNS server that did not answer once within 5 s was
   reported, so a router busy at the digest time (other tasks at the same minute) got a false DNS
