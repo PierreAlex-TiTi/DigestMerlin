@@ -106,16 +106,30 @@ if [ -f "$VR3" ]; then
     if [ -f "$VR3LOG" ]; then
         # Restarts of the last 7 days ("R" lines); those of the window are listed.
         # VPNMON-R3's log carries the year, and it is kept across reboots.
-        events=$(grep "Connection Restarted" "$VR3LOG" 2>/dev/null | tail -100 | while IFS= read -r l; do
+        # Only the lines of the last 8 calendar days are dated (no line cap: a
+        # night of restarts every 3 min is 180 lines, 16 Dec 2026), and those
+        # written after a boot before the clock was set (year before 2025): they
+        # happened right after the dated line before them (17 lines, same night).
+        days=$(i=0; while [ "$i" -le 7 ]; do date -d "@$((NOW - i * 86400))" '+%b %d %Y'; i=$((i + 1)); done | tr '\n' '|')
+        events=$(grep "Connection Restarted" "$VR3LOG" 2>/dev/null \
+            | awk -v d="$days" 'BEGIN { n = split(d, a, "|"); for (i = 1; i <= n; i++) if (a[i] != "") k[a[i]] = 1 } ($1 " " $2 " " $3) in k || $3 + 0 < 2025' \
+            | { prev=""; while IFS= read -r l; do
             set -f; set -- $l; set +f
             t=$(pdate "%b %d %Y %H:%M:%S" "$1 $2 $3 $4") || continue
+            hm=$(printf '%s' "$4" | cut -c1-5); note=""
+            if [ "$3" -lt 2025 ] 2>/dev/null; then
+                [ -n "$prev" ] || continue
+                t=$prev; hm="--:--"; note=" (clock not set yet)"
+            else
+                prev=$t
+            fi
             [ "$t" -gt $((NOW - 7 * 86400)) ] && [ "$t" -le "$NOW" ] || continue
             echo "R"
             [ "$t" -ge "$SINCE" ] || continue
             slot=$(printf '%s\n' "$l" | sed -n 's/.*INFO: \([^ ]*\) Connection Restarted.*/\1/p')
             srv=$(printf '%s\n' "$l" | sed -n 's/.* Server: //p')
-            printf '  %s %s -> %s\n' "$(printf '%s' "$4" | cut -c1-5)" "$slot" "$srv"
-        done)
+            printf '  %s %s -> %s%s\n' "$hm" "$slot" "$srv" "$note"
+        done; })
         restarts=$(printf '%s\n' "$events" | grep -v '^R$' | grep .)
         trend_note vpn "$(printf '%s' "$restarts" | grep -c .)"
         n7=$(printf '%s\n' "$events" | grep -c '^R$')

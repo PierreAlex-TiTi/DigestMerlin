@@ -138,10 +138,17 @@ rm -f "$wtmp.week" "$wtmp.all"
 # The 7-day count is only shown when drops keep coming back.
 week=""; [ "$n7" -ge 2 ] && week=" | 7 days: $n7"
 # A drop with no "link up" after it (yet) - an alert even in the planned window.
+# Down before the last boot with no "link up" logged in between: it lasted at
+# least until the reboot (16 Dec 2026: 10 h shown as "longest 55s").
+rb_n=""
 for n in 0 1; do
     eval "d=\$down_$n; pl=\$plan_$n"
     [ -n "$d" ] || continue
-    if [ -n "$pl" ]; then popen_n="${popen_n:+$popen_n, }WAN($n)"; else open_n="${open_n:+$open_n, }WAN($n)"; fi
+    if [ -n "$pl" ]; then popen_n="${popen_n:+$popen_n, }WAN($n)"
+    elif [ -n "$boot" ] && [ "$d" -lt "$boot" ]; then
+        rb_n="${rb_n:+$rb_n, }WAN($n)"; dur=$((boot - d))
+        { [ -z "$longest" ] || [ "$dur" -gt "$longest" ]; } && longest=$dur
+    else open_n="${open_n:+$open_n, }WAN($n)"; fi
 done
 fmt_dur() { if [ "$1" -lt 60 ]; then echo "${1}s"; else fmt_age "$1"; fi; }
 pinfo=""
@@ -157,6 +164,7 @@ else
     info="last $(fmt_time "$last")"
     [ -n "$longest" ] && info="$info, longest $(fmt_dur "$longest")"
     [ -n "$open_n" ] && info="$info, $open_n not back up in the log"
+    [ -n "$rb_n" ] && info="$info, $rb_n down until the reboot ($(fmt_time "$boot"))"
     echo "WAN link drops (24h): $drops ($info)$pinfo$week"
     t="times"; [ "$drops" -eq 1 ] && t="time"
     add_alert "System: WAN link dropped $drops $t in 24h ($info)"
