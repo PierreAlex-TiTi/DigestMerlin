@@ -146,6 +146,8 @@ download - => Download -
 upload - => Upload -
 ^Failed tests ({}h): => Fehlgeschlagene Tests ({} h):
 spdMerlin: no new result for more than {}h on: => spdMerlin: seit mehr als {} h kein neues Ergebnis für:
+Automatic tests: NOT scheduled => Automatische Tests: NICHT geplant
+spdMerlin: automatic tests are not scheduled - run => spdMerlin: automatische Tests nicht geplant - ausführen:
 spdMerlin: {} failed speed test(s) in {}h => spdMerlin: {} fehlgeschlagene(r) Geschwindigkeitstest(s) in {} h
 # --- BACKUPS
 ^BACKUPS (BACKUPMON) => SICHERUNGEN (BACKUPMON)
@@ -181,6 +183,8 @@ System: no reboot for {} (expected at least every {} days) => System: kein Neust
 (last => (zuletzt
 , longest => , längster
 not back up in the log => laut Log nicht wieder verbunden
+down until the reboot => getrennt bis zum Neustart
+(clock not set yet) => (Uhrzeit noch nicht gestellt)
 System: WAN link dropped {} times in 24h => System: WAN-Verbindung {}-mal in 24 h unterbrochen
 System: WAN link dropped {} time in 24h => System: WAN-Verbindung {}-mal in 24 h unterbrochen
 System: {} not back up after a drop in the planned window ({}) => System: {} nach einem Abbruch im geplanten Zeitfenster nicht wieder verbunden ({})
