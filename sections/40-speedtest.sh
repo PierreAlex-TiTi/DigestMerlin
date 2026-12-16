@@ -109,6 +109,13 @@ for f in /jffs/addons/spdmerlin.d/lastx_*.csv /opt/share/spdmerlin.d/lastx_*.csv
 done
 [ "$found" = "1" ] || echo "No results yet"
 [ -n "$stale" ] && add_alert "spdMerlin: no new result for more than ${SPEEDTEST_MAX_AGE_H}h on:$stale"
+# spdMerlin re-creates its scheduled tests at boot only once the clock is set:
+# on 16 Dec 2026 a boot without Internet left none, and no test ran again.
+if ! grep -qs '^AUTOMATICMODE=false' /jffs/addons/spdmerlin.d/config /opt/share/spdmerlin.d/config \
+    && ! cru l 2>/dev/null | grep -q '#spdMerlin_generate#'; then
+    echo "Automatic tests: NOT scheduled"
+    add_alert "spdMerlin: automatic tests are not scheduled - run /jffs/scripts/spdmerlin startup /tmp/mnt/<USB drive>"
+fi
 
 errs=$(read_logs | grep "spdMerlin" | grep "ERROR running speedtest" | in_window)
 if [ -n "$errs" ]; then
