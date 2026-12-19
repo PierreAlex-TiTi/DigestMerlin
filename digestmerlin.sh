@@ -1,7 +1,7 @@
 #!/bin/sh
 # shellcheck disable=SC2034
-version=0.8.5
-VERSION="0.8.5"
+version=0.8.6
+VERSION="0.8.6"
 # Both lines above carry the same release number (a test build adds "-testN"
 # to the second only): amtm reads the first, menus of v0.2.0 read the second. Keep them on top, before any other mention.
 #
@@ -1080,7 +1080,7 @@ SUBJECT_PREFIX||Text in front of the e-mail subject|text|Added in front of the s
 UPDATE_CHECK|1|Update check in the digest (0 or 1)|bool|1 = the digest says when a new DigestMerlin version is on GitHub (one check per digest, nothing is sent).|1 to check, 0 to never check
 WAN_PLANNED||WAN: planned drops window (shown, no alert)|window|WAN drops that start in this window are still shown, but raise no alert - e.g. during a scheduled modem reboot. A day (Mon...Sun, or daily) and a time range, router time.|Sun 03:00-03:10
 NEW_DEVICE_ALERT|0|New devices: instant e-mail (0 or 1)|bool|1 = an e-mail within 2 minutes when an unknown device joins the network, besides the daily digest (which lists it again). Follows setting 7 for private MACs.|1 to be told at once, 0 for the daily digest only
-MAIL_LANG|en|Mail language|lang|Language of the e-mails (digest and new device e-mail). The menu and the logs stay in English; dates stay in English for now.|fr"
+MAIL_LANG|en|Mail language|lang|Language of the e-mails (digest and new device e-mail). The menu and the logs stay in English.|fr"
 
 pause() { printf '\n Press Enter to continue... '; read -r _ || exit 0; }
 

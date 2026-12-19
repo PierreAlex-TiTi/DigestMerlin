@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.8.6
+- Fix (System): a planned WAN window with 08 or 09 in it (e.g. `Sun 08:00-08:30`) made the whole
+  System section unavailable.
+- Fix (nvram): a read stopped after 5 s was taken for an empty setting, so an enabled VPN tunnel
+  could disappear from the digest without an alert. It is now an alert.
+- System: **To watch** when the system log starts less than 24 h ago (cleared, or rotated early),
+  as the 24 h counters then miss what came before.
+- Menu: the mail language help still said that dates stay in English.
+
 ## v0.8.5 - 2026-12-16
 - New alert (Speed tests): spdMerlin's automatic tests are no longer scheduled. spdMerlin re-creates
   its cron entries at boot only once the clock is set; after a boot without Internet none came
