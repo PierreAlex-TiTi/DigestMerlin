@@ -222,6 +222,8 @@ System: the router's HTTPS certificate expires within 30 days ({}) => Système :
 System: {} script(s) writable by anyone - they run as root (e.g. {}) - fix with chmod o-w => Système : {} script(s) accessible(s) en écriture par tous - exécuté(s) en root (ex. {}) - corriger avec chmod o-w
 ^Data files writable by anyone: => Fichiers de données accessibles en écriture par tous :
 ^amtm files writable by anyone: {} (amtm re-creates them on update) => Fichiers amtm accessibles en écriture par tous : {} (amtm les recrée à sa mise à jour)
+system log starts {} - {}h counters are incomplete => le journal système commence le {} - les compteurs sur {} h sont incomplets
+System: nvram did not answer - the VPN and other sections may be incomplete => Système : nvram n'a pas répondu - la section VPN et d'autres peuvent être incomplètes
 # --- Dates
 @Mon => lun.
 @Tue => mar.

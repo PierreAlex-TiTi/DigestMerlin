@@ -224,6 +224,8 @@ System: {} script(s) writable by anyone - they run as root (e.g. {}) - fix with 
 ^Data files writable by anyone: => File di dati modificabili da chiunque:
 ^amtm files writable by anyone: {} (amtm re-creates them on update) => File di amtm modificabili da chiunque: {} (amtm li ricrea al suo aggiornamento)
 
+system log starts {} - {}h counters are incomplete => il registro di sistema inizia il {} - i contatori delle {} h sono incompleti
+System: nvram did not answer - the VPN and other sections may be incomplete => Sistema: nvram non ha risposto - la sezione VPN e altre possono essere incomplete
 # --- Dates
 @Mon => lun
 @Tue => mar
