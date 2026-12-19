@@ -100,6 +100,11 @@ The same goes for a tunnel that VPNMON-R3 restarted 10 times or more in 24 h (fo
 every server of its list is on the same failing network):
 `To watch: VPN WGC3 restarted 67 times in 24h by VPNMON-R3`.
 
+The same goes for a system log that starts less than 24 h ago (cleared, or rotated early): the
+24 h counters read from it (WAN drops, Skynet download failures, failed speed tests) then miss
+what came before:
+`To watch: system log starts 19 Dec 09:29 - 24h counters are incomplete`.
+
 It is not an alert: the digest stays `[OK]`. The usual best is the 3rd best result of the last
 30 days within 90 minutes of the same time of day, so one lucky result does not become the
 reference, and evening congestion is compared with other evenings, never with mornings.
