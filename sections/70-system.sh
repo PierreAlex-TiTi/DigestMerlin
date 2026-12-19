@@ -58,7 +58,8 @@ if echo "$WAN_PLANNED" | grep -E -i -q '^(mon|tue|wed|thu|fri|sat|sun|daily) ([0
         thu) pw_day=4 ;; fri) pw_day=5 ;; sat) pw_day=6 ;; sun) pw_day=7 ;;
     esac
     r=${WAN_PLANNED#* }; a=${r%-*}; b=${r#*-}
-    pw_s=$(( ${a%:*} * 60 + ${a#*:} )); pw_e=$(( ${b%:*} * 60 + ${b#*:} ))
+    # awk, not $(( )): the shell reads "08" and "09" as invalid octal numbers.
+    pw_s=$(echo "$a" | awk -F: '{print $1 * 60 + $2}'); pw_e=$(echo "$b" | awk -F: '{print $1 * 60 + $2}')
 fi
 # 0 if the epoch $1 falls in the planned window.
 in_planned() {
@@ -171,6 +172,16 @@ else
 fi
 [ -n "$popen_n" ] && add_alert "System: $popen_n not back up after a drop in the planned window ($WAN_PLANNED)"
 trend_note wan "$drops"
+
+# A log that starts inside the window (cleared, or rotated early) hides what came before.
+# shortcut: only the first line is read; a log starting with pre-clock lines (Jan 1) is not noticed.
+first=$(read_logs | head -1 | in_window)
+if [ -n "$first" ]; then
+    set -f; set -- $first; set +f
+    msg="system log starts $2 $1 ${3%:*} - ${WINDOW_H}h counters are incomplete"
+    echo "  To watch: $msg"
+    add_watch "$msg"
+fi
 
 # --- DNS and clock: nothing is shown when they are fine. On 24 Nov 2026 Quad9
 # stopped answering users in France: the router could no longer resolve names,

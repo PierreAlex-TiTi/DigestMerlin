@@ -185,11 +185,11 @@ state_set() {
 # Each form is tested by running it ("command -v" is not reliable on routers).
 # KILL, not TERM: a stuck read may ignore TERM.
 if timeout -t 1 -s KILL true >/dev/null 2>&1; then
-    nv() { timeout -t 5 -s KILL nvram get "$1" 2>/dev/null; }
+    nv_read() { timeout -t 5 -s KILL nvram get "$1" 2>/dev/null; }
 elif timeout -s KILL 1 true >/dev/null 2>&1; then
-    nv() { timeout -s KILL 5 nvram get "$1" 2>/dev/null; }
+    nv_read() { timeout -s KILL 5 nvram get "$1" 2>/dev/null; }
 else
-    nv() {
+    nv_read() {
         _nvo="/tmp/digestmerlin-nv.$$"
         nvram get "$1" > "$_nvo" 2>/dev/null &
         _nvp=$!; _nvi=0
@@ -197,7 +197,15 @@ else
             # without usleep, sleep 1 counts as 10 tries: still 5 s at most
             if usleep 100000 2>/dev/null; then _nvi=$((_nvi + 1)); else sleep 1; _nvi=$((_nvi + 10)); fi
         done
-        kill -9 "$_nvp" 2>/dev/null; wait "$_nvp" 2>/dev/null
+        kill -9 "$_nvp" 2>/dev/null; wait "$_nvp" 2>/dev/null; _nvr=$?
         cat "$_nvo" 2>/dev/null; rm -f "$_nvo"
+        return "$_nvr"
     }
 fi
+# A read that was killed (status 128 + signal) looks like an empty setting, e.g. a
+# VPN client that is not enabled: say so, once per digest.
+nv() {
+    nv_read "$1"
+    [ $? -lt 128 ] || grep -qs "nvram did not answer" "$DM_ALERTS" \
+        || add_alert "System: nvram did not answer - the VPN and other sections may be incomplete"
+}
