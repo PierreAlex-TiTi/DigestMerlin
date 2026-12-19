@@ -2,7 +2,7 @@
 # sh tests/test.sh - needs BusyBox's date (on the router, or Linux with busybox).
 # Runs two sections with a fake nvram; only writes in its own /tmp folder.
 D=$(cd "$(dirname "$0")/../sections" && pwd)
-T=$(mktemp -d /tmp/dmtest.XXXXXX) || exit 1
+T=/tmp/dmtest.$$; mkdir -m 700 "$T" || exit 1     # no mktemp on the router
 trap 'rm -rf "$T"' EXIT
 mkdir "$T/bin"
 printf '#!/bin/sh\n[ -z "$HANG" ] || exec sleep 20\n' > "$T/bin/nvram"
