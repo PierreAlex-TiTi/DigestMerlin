@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.8.6
+## v0.8.6 - 2026-12-19
 - Fix (System): a planned WAN window with 08 or 09 in it (e.g. `Sun 08:00-08:30`) made the whole
   System section unavailable.
 - Fix (nvram): a read stopped after 5 s was taken for an empty setting, so an enabled VPN tunnel
